@@ -7,11 +7,14 @@ on:
     branches: [ main ]
 
 jobs:
-  build-linux:
-    runs-on: ubuntu-latest
+  build-unix:
+    strategy:
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - name: Build CHasm toolchain (GCC)
+      - name: Build CHasm toolchain
         run: make
       - name: Smoke test all 4 tools
         run: |
@@ -22,6 +25,10 @@ jobs:
           ./build/chlib t build/ci_test/helper.lib
           ./build/chlink -bamigahunk -gc-sections -M -o build/ci_test/app build/ci_test/a.o build/ci_test/helper.lib
           ./build/chunk -d build/ci_test/app
+          ./build/chasm -Fbin -m68000 -o build/ci_test/p1.bin tests/fixtures/phase1_basic.s
+          ./build/chasm -Fbin -m68020 -o build/ci_test/p2.bin tests/fixtures/phase2_m68020.s
+          ./build/chasm -Fbin -m68000 -o build/ci_test/p3.bin tests/fixtures/phase3_preproc.s
+          ./build/chasm -Fbin -m68000 -o build/ci_test/p4.bin tests/fixtures/phase4_opt.s
           ./build/chasm -Fbin -m68060 -o build/ci_test/p5.bin tests/fixtures/phase5_m68060.s
           ./build/chasm -Fbin -m68040 -o build/ci_test/p6.bin tests/fixtures/phase6_fpu040.s
           ./build/chasm -Fbin -m68030 -o build/ci_test/p7.bin tests/fixtures/phase7_mmu030.s
