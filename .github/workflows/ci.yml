@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CHasm toolchain (GCC)
+        run: make
+      - name: Smoke test all 4 tools
+        run: |
+          mkdir -p build/ci_test
+          ./build/chasm -Fhunk -m68020 -linedebug -L build/ci_test/a.lst -o build/ci_test/a.o tests/hunk_a.s
+          ./build/chasm -Fhunk -m68020 -o build/ci_test/b.o tests/hunk_b.s
+          ./build/chlib c build/ci_test/helper.lib build/ci_test/b.o
+          ./build/chlib t build/ci_test/helper.lib
+          ./build/chlink -bamigahunk -gc-sections -M -o build/ci_test/app build/ci_test/a.o build/ci_test/helper.lib
+          ./build/chunk -d build/ci_test/app
+          ./build/chasm -Fbin -m68060 -o build/ci_test/p5.bin tests/fixtures/phase5_m68060.s
+          ./build/chasm -Fbin -m68040 -o build/ci_test/p6.bin tests/fixtures/phase6_fpu040.s
+          ./build/chasm -Fbin -m68030 -o build/ci_test/p7.bin tests/fixtures/phase7_mmu030.s
+          ./build/chasm -Fbin -m68000 -o build/ci_test/p8.bin tests/fixtures/phase8_devpac_asmone.s
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CHasm toolchain (MSVC)
+        shell: powershell
+        run: .\build.ps1
+      - name: Run self-contained toolchain tests
+        shell: powershell
+        run: .\tests\run_all.ps1
