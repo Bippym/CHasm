@@ -81,5 +81,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "${{ github.ref_name }}" artifacts/* \
+            --repo "${{ github.repository }}" \
             --title "CHasm ${{ github.ref_name }}" \
             --notes "Clean-room C11 M68k (68000–68060, FPU, MMU) Motorola/Devpac/ASM-One assembler and Amiga Hunk toolchain (\`chasm\`, \`chlink\`, \`chunk\`, \`chlib\`)."
